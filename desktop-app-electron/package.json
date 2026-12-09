@@ -1,0 +1,49 @@
+{
+  "name": "streamlive-ai-desktop",
+  "version": "0.1.0",
+  "description": "StreamLive AI desktop livestream with OBS virtual camera output",
+  "main": "main.cjs",
+  "author": "StreamLive AI",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.6.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "art.streamliveai.desktop",
+    "productName": "StreamLive AI",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "output-overlay.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "release/bridge/StreamLiveAIBridge.exe",
+        "to": "bridge/StreamLiveAIBridge.exe"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "StreamLive-AI-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StreamLive AI"
+    }
+  }
+}

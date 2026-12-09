@@ -1,0 +1,63 @@
+name: Build StreamLive AI Desktop Preview
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop-app-electron/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build local camera bridge
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r desktop-bridge/requirements.txt pyinstaller
+          pyinstaller --clean --onefile --name StreamLiveAIBridge --collect-all websockets --collect-all pyvirtualcam --hidden-import websockets.asyncio.server desktop-bridge/bridge.py
+          New-Item -ItemType Directory -Force desktop-app-electron/release/bridge | Out-Null
+          Copy-Item dist/StreamLiveAIBridge.exe desktop-app-electron/release/bridge/
+
+      - name: Install desktop dependencies
+        working-directory: desktop-app-electron
+        run: npm ci
+
+      - name: Build Windows installer
+        working-directory: desktop-app-electron
+        run: npm run dist:win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streamlive-ai-desktop-windows-x64
+          path: desktop-app-electron/dist/*.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: StreamLive AI Desktop Preview ${{ github.ref_name }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            Early Windows desktop preview for StreamLive AI.
+
+            **Requires OBS Studio with OBS Virtual Camera installed.** This preview uses OBS for virtual-camera output and is not a direct Windows camera driver.
+
+            The installer is unsigned; Windows may show a SmartScreen warning. Camera output needs end-to-end testing with a real provider session and a target calling app before a stable release.
+          files: desktop-app-electron/dist/*.exe

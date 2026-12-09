@@ -13,3 +13,11 @@
 /ops-dashboard/data/*.json.bak
 *.log
 /.claude/
+# Desktop app build output and local Python cache
+/desktop-app-electron/node_modules/
+/desktop-app-electron/dist/
+/desktop-app-electron/build/
+/desktop-app-electron/release/bridge/*.exe
+/desktop-bridge/__pycache__/
+__pycache__/
+*.py[cod]
